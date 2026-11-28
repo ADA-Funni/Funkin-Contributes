@@ -991,11 +991,18 @@ class ModMenuState extends MusicBeatState
           playElectrocutionSequence();
         case BackToMenu:
           pressBackButton();
+        default:
+          // nothing.
       }
 
       oldSelection = selection;
 
       acceptDelay = 0.02;
+    }
+    else if (controls.FREEPLAY_CHAR_SELECT)
+    {
+      selection = OpenModOptions;
+      applyModlist();
     }
 
     if (acceptDelay > 0) acceptDelay -= elapsed;
@@ -1337,6 +1344,8 @@ class ModMenuState extends MusicBeatState
         doneButtonAnimator.playAnimation('select');
       case BackToMenu:
         playBackButtonAnimation('hover');
+      default:
+        // nothing.
     }
 
     lastSelectDir = null;
@@ -1610,6 +1619,21 @@ class ModMenuState extends MusicBeatState
     });
     FunkinSound.playSoundOnce(Paths.sound('ui/main-menu/cancel-menu'));
   }
+
+  /**
+   * Opens the preferences menu for the currently selected mod.
+   */
+  function openModOptions():Void
+  {
+    uiState.transition(UIState.Exiting);
+    FlxG.keys.enabled = false;
+    Cursor.hide();
+    Transition.switchState(() -> new ModOptionsState(), {
+      assetQuery: ModOptionsState.queryAssets,
+      transition: BlackScreen(Fade(North), Fade(South))
+    });
+    FunkinSound.playSoundOnce(Paths.sound('ui/main-menu/confirm-menu'));
+  }
 }
 
 /**
@@ -1621,5 +1645,6 @@ enum ModMenuSelection
   EnabledModList;
   BackToMenu;
   OpenModsFolder;
+  OpenModOptions;
   Done;
 }
